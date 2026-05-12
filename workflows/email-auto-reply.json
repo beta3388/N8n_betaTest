@@ -1,0 +1,826 @@
+{
+  "name": "Traitement des Emails et Réponse Automatique",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "action": "getMessage",
+        "downloadAttachments": false,
+        "format": "resolved",
+        "options": {
+          "allowUnauthorizedCerts": false,
+          "customEmailConfig": ""
+        }
+      },
+      "id": "node-imap-trigger",
+      "name": "Surveillance IMAP",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [120, 300],
+      "credentials": {
+        "imap": {
+          "id": "1",
+          "name": "Compte Email IMAP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-no-autoreply",
+              "leftValue": "={{ $json.headers['x-auto-response-suppress'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-no-loop",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Auto-Reply|Réponse automatique|Out of Office|Hors du bureau|Delivery Status|MAILER-DAEMON|postmaster",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "cond-has-from",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "noreply|no-reply|donotreply|mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-filter-antiloop",
+      "name": "Filtre Anti-Boucle",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-from",
+              "name": "expediteur",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-from-name",
+              "name": "expediteur_nom",
+              "value": "={{ $json.from.value[0].name || $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-subject",
+              "name": "sujet",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-body",
+              "name": "corps",
+              "value": "={{ $json.text || $json.html?.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-date",
+              "name": "date_reception",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-message-id",
+              "name": "message_id",
+              "value": "={{ $json.messageId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-extract-data",
+      "name": "Extraction des Données",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [600, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 1024,\n  \"system\": \"Tu es un assistant d'analyse d'emails. Analyse l'email fourni et retourne UNIQUEMENT un objet JSON valide (sans markdown, sans backticks) avec exactement ces champs:\\n- categorie: une valeur parmi [support, commercial, information, reclamation, spam, autre]\\n- priorite: une valeur parmi [haute, moyenne, basse]\\n- langue: code langue ISO 2 lettres (fr, en, es, etc.)\\n- resume: résumé en 1 phrase max\\n- ton: une valeur parmi [positif, neutre, negatif, urgent]\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyse cet email.\\nExpéditeur: {{ $json.expediteur_nom }} <{{ $json.expediteur }}>\\nSujet: {{ $json.sujet }}\\nContenu: {{ $json.corps.substring(0, 2000) }}\"\n    }\n  ]\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "node-ai-classify",
+      "name": "Classification IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 240],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2",
+          "name": "Anthropic API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-analysis",
+              "name": "analyse",
+              "value": "={{ JSON.parse($json.content[0].text) }}",
+              "type": "object"
+            },
+            {
+              "id": "assign-categorie",
+              "name": "categorie",
+              "value": "={{ JSON.parse($json.content[0].text).categorie }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-priorite",
+              "name": "priorite",
+              "value": "={{ JSON.parse($json.content[0].text).priorite }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-langue",
+              "name": "langue",
+              "value": "={{ JSON.parse($json.content[0].text).langue }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-resume",
+              "name": "resume",
+              "value": "={{ JSON.parse($json.content[0].text).resume }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-ton",
+              "name": "ton",
+              "value": "={{ JSON.parse($json.content[0].text).ton }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-parse-analysis",
+      "name": "Parsing Analyse",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1080, 240]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categorie }}",
+                    "rightValue": "spam",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "spam"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categorie }}",
+                    "rightValue": "support",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "support"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categorie }}",
+                    "rightValue": "commercial",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "commercial"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categorie }}",
+                    "rightValue": "reclamation",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "reclamation"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-switch-category",
+      "name": "Routage par Catégorie",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1320, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 800,\n  \"system\": \"Tu es un agent de support client professionnel et bienveillant. Rédige une réponse email en {{ $json.langue === 'fr' ? 'français' : $json.langue === 'en' ? 'anglais' : 'français' }}. La réponse doit:\\n- Accuser réception du message\\n- Confirmer qu'un technicien examinera la demande sous 24h\\n- Fournir un numéro de ticket fictif basé sur la date\\n- Rester professionnelle et empathique\\n- Ne PAS inclure de formule d'objet/sujet, juste le corps de l'email\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Génère une réponse pour ce message de support:\\nDe: {{ $json.expediteur_nom }}\\nSujet: {{ $json.sujet }}\\nRésumé: {{ $json.resume }}\\nTon de l'expéditeur: {{ $json.ton }}\"\n    }\n  ]\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "node-gen-support",
+      "name": "Génération Réponse Support",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 80],
+      "credentials": {
+        "httpHeaderAuth": { "id": "2", "name": "Anthropic API Key" }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 800,\n  \"system\": \"Tu es un commercial expert et chaleureux. Rédige une réponse email en {{ $json.langue === 'fr' ? 'français' : $json.langue === 'en' ? 'anglais' : 'français' }}. La réponse doit:\\n- Remercier chaleureusement pour l'intérêt manifesté\\n- Indiquer qu'un commercial dédié prendra contact sous 48h\\n- Proposer une démonstration ou un appel de découverte\\n- Ne PAS inclure de formule d'objet, juste le corps\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Génère une réponse commerciale pour:\\nDe: {{ $json.expediteur_nom }}\\nSujet: {{ $json.sujet }}\\nRésumé: {{ $json.resume }}\"\n    }\n  ]\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "node-gen-commercial",
+      "name": "Génération Réponse Commerciale",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 240],
+      "credentials": {
+        "httpHeaderAuth": { "id": "2", "name": "Anthropic API Key" }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 900,\n  \"system\": \"Tu es un gestionnaire de service client spécialisé dans la gestion des réclamations. Rédige une réponse email empathique et professionnelle en {{ $json.langue === 'fr' ? 'français' : $json.langue === 'en' ? 'anglais' : 'français' }}. La réponse doit:\\n- Présenter des excuses sincères\\n- Accuser réception et montrer de la compréhension\\n- Indiquer qu'un responsable traitera le dossier en priorité sous 4h\\n- Donner un numéro de dossier prioritaire\\n- Rester calme, empathique et solution-orienté\\n- Ne PAS inclure de formule d'objet, juste le corps\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Génère une réponse pour cette réclamation:\\nDe: {{ $json.expediteur_nom }}\\nSujet: {{ $json.sujet }}\\nRésumé: {{ $json.resume }}\\nTon: {{ $json.ton }}\"\n    }\n  ]\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "node-gen-reclamation",
+      "name": "Génération Réponse Réclamation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 400],
+      "credentials": {
+        "httpHeaderAuth": { "id": "2", "name": "Anthropic API Key" }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"model\": \"claude-haiku-4-5-20251001\",\n  \"max_tokens\": 700,\n  \"system\": \"Tu es un assistant professionnel. Rédige une réponse email courtoise et informative en {{ $json.langue === 'fr' ? 'français' : $json.langue === 'en' ? 'anglais' : 'français' }}. La réponse doit:\\n- Accuser réception du message\\n- Confirmer qu'un membre de l'équipe répondra dans les 2 jours ouvrés\\n- Être neutre et professionnelle\\n- Ne PAS inclure de formule d'objet, juste le corps\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Génère une réponse générique pour:\\nDe: {{ $json.expediteur_nom }}\\nSujet: {{ $json.sujet }}\\nRésumé: {{ $json.resume }}\"\n    }\n  ]\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "node-gen-autre",
+      "name": "Génération Réponse Générique",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 560],
+      "credentials": {
+        "httpHeaderAuth": { "id": "2", "name": "Anthropic API Key" }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-reply-body",
+              "name": "corps_reponse",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-subject-reply",
+              "name": "sujet_reponse",
+              "value": "=Re: {{ $('Extraction des Données').item.json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-to",
+              "name": "destinataire",
+              "value": "={{ $('Extraction des Données').item.json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-cat-final",
+              "name": "categorie",
+              "value": "={{ $('Parsing Analyse').item.json.categorie }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-prepare-support",
+      "name": "Prépare Envoi Support",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1840, 80]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-reply-body",
+              "name": "corps_reponse",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-subject-reply",
+              "name": "sujet_reponse",
+              "value": "=Re: {{ $('Extraction des Données').item.json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-to",
+              "name": "destinataire",
+              "value": "={{ $('Extraction des Données').item.json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-cat-final",
+              "name": "categorie",
+              "value": "={{ $('Parsing Analyse').item.json.categorie }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-prepare-commercial",
+      "name": "Prépare Envoi Commercial",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1840, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-reply-body",
+              "name": "corps_reponse",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-subject-reply",
+              "name": "sujet_reponse",
+              "value": "=Re: {{ $('Extraction des Données').item.json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-to",
+              "name": "destinataire",
+              "value": "={{ $('Extraction des Données').item.json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-cat-final",
+              "name": "categorie",
+              "value": "={{ $('Parsing Analyse').item.json.categorie }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-prepare-reclamation",
+      "name": "Prépare Envoi Réclamation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1840, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-reply-body",
+              "name": "corps_reponse",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-subject-reply",
+              "name": "sujet_reponse",
+              "value": "=Re: {{ $('Extraction des Données').item.json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-to",
+              "name": "destinataire",
+              "value": "={{ $('Extraction des Données').item.json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-cat-final",
+              "name": "categorie",
+              "value": "={{ $('Parsing Analyse').item.json.categorie }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-prepare-autre",
+      "name": "Prépare Envoi Autre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1840, 560]
+    },
+    {
+      "parameters": {
+        "inputs": {
+          "input": [
+            { "type": "main" },
+            { "type": "main" },
+            { "type": "main" },
+            { "type": "main" }
+          ]
+        }
+      },
+      "id": "node-merge",
+      "name": "Fusion des Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [2080, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.SENDER_EMAIL || 'noreply@votre-domaine.com' }}",
+        "toEmail": "={{ $json.destinataire }}",
+        "subject": "={{ $json.sujet_reponse }}",
+        "emailType": "text",
+        "message": "={{ $json.corps_reponse }}\n\n---\nCeci est une réponse automatique. Pour toute demande urgente, contactez-nous au +33 1 XX XX XX XX.\nCatégorie détectée: {{ $json.categorie }}"
+      },
+      "id": "node-send-email",
+      "name": "Envoi de la Réponse",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2320, 300],
+      "credentials": {
+        "smtp": {
+          "id": "3",
+          "name": "Compte Email SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-log-date",
+              "name": "date",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-from",
+              "name": "expediteur",
+              "value": "={{ $('Extraction des Données').item.json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-subject",
+              "name": "sujet",
+              "value": "={{ $('Extraction des Données').item.json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-cat",
+              "name": "categorie",
+              "value": "={{ $json.categorie }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-status",
+              "name": "statut",
+              "value": "Répondu",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-resume",
+              "name": "resume",
+              "value": "={{ $('Parsing Analyse').item.json.resume }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-log-priorite",
+              "name": "priorite",
+              "value": "={{ $('Parsing Analyse').item.json.priorite }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-prepare-log",
+      "name": "Prépare Journal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2560, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-spam-log",
+              "name": "statut",
+              "value": "Spam - Ignoré",
+              "type": "string"
+            },
+            {
+              "id": "assign-spam-from",
+              "name": "expediteur",
+              "value": "={{ $json.expediteur }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-spam-subject",
+              "name": "sujet",
+              "value": "={{ $json.sujet }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-spam-date",
+              "name": "date",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-spam-cat",
+              "name": "categorie",
+              "value": "spam",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-spam-log",
+      "name": "Log Spam",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1580, 720]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $vars.GOOGLE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Journal",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-log-sheet",
+      "name": "Journal Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2800, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4",
+          "name": "Google Sheets OAuth"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Surveillance IMAP": {
+      "main": [
+        [{ "node": "Filtre Anti-Boucle", "type": "main", "index": 0 }]
+      ]
+    },
+    "Filtre Anti-Boucle": {
+      "main": [
+        [{ "node": "Extraction des Données", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Extraction des Données": {
+      "main": [
+        [{ "node": "Classification IA", "type": "main", "index": 0 }]
+      ]
+    },
+    "Classification IA": {
+      "main": [
+        [{ "node": "Parsing Analyse", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parsing Analyse": {
+      "main": [
+        [{ "node": "Routage par Catégorie", "type": "main", "index": 0 }]
+      ]
+    },
+    "Routage par Catégorie": {
+      "main": [
+        [{ "node": "Log Spam", "type": "main", "index": 0 }],
+        [{ "node": "Génération Réponse Support", "type": "main", "index": 0 }],
+        [{ "node": "Génération Réponse Commerciale", "type": "main", "index": 0 }],
+        [{ "node": "Génération Réponse Réclamation", "type": "main", "index": 0 }],
+        [{ "node": "Génération Réponse Générique", "type": "main", "index": 0 }]
+      ]
+    },
+    "Génération Réponse Support": {
+      "main": [
+        [{ "node": "Prépare Envoi Support", "type": "main", "index": 0 }]
+      ]
+    },
+    "Génération Réponse Commerciale": {
+      "main": [
+        [{ "node": "Prépare Envoi Commercial", "type": "main", "index": 0 }]
+      ]
+    },
+    "Génération Réponse Réclamation": {
+      "main": [
+        [{ "node": "Prépare Envoi Réclamation", "type": "main", "index": 0 }]
+      ]
+    },
+    "Génération Réponse Générique": {
+      "main": [
+        [{ "node": "Prépare Envoi Autre", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prépare Envoi Support": {
+      "main": [
+        [{ "node": "Fusion des Branches", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prépare Envoi Commercial": {
+      "main": [
+        [{ "node": "Fusion des Branches", "type": "main", "index": 1 }]
+      ]
+    },
+    "Prépare Envoi Réclamation": {
+      "main": [
+        [{ "node": "Fusion des Branches", "type": "main", "index": 2 }]
+      ]
+    },
+    "Prépare Envoi Autre": {
+      "main": [
+        [{ "node": "Fusion des Branches", "type": "main", "index": 3 }]
+      ]
+    },
+    "Fusion des Branches": {
+      "main": [
+        [{ "node": "Envoi de la Réponse", "type": "main", "index": 0 }]
+      ]
+    },
+    "Envoi de la Réponse": {
+      "main": [
+        [{ "node": "Prépare Journal", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prépare Journal": {
+      "main": [
+        [{ "node": "Journal Google Sheets", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log Spam": {
+      "main": [
+        [{ "node": "Journal Google Sheets", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  },
+  "tags": ["email", "automation", "ai", "support"]
+}
