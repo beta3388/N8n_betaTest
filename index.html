@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFlowIA — Automatisation IA pour Entreprises</title>
+    <meta name="description" content="Transformez vos processus avec l'automatisation IA sur mesure. Gagnez des heures chaque semaine grâce à n8n et l'Intelligence Artificielle.">
+    <meta property="og:title" content="AutoFlowIA — Automatisation IA pour Entreprises">
+    <meta property="og:description" content="Libérez votre équipe des tâches répétitives. Workflows n8n + IA sur mesure.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== NAVIGATION ========== -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="#home" class="nav-logo">
+            <span class="logo-bolt">⚡</span>
+            <span>AutoFlow<span class="logo-accent">IA</span></span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#process">Méthode</a></li>
+            <li><a href="#pricing">Tarifs</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact" class="nav-cta">Audit gratuit →</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">Méthode</a></li>
+        <li><a href="#pricing">Tarifs</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Audit gratuit →</a></li>
+    </ul>
+</div>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="home">
+    <div class="hero-bg">
+        <div class="hero-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-inner">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-pulse"></span>
+                Disponible pour nouveaux projets
+            </div>
+            <h1 class="hero-title">
+                Libérez votre équipe<br>
+                des <span class="gradient-text">tâches répétitives</span>
+            </h1>
+            <p class="hero-sub">
+                Je connecte vos outils et intègre l'IA pour automatiser vos processus métier.
+                Gagnez des heures chaque semaine — sans ligne de code de votre côté.
+            </p>
+            <div class="hero-actions">
+                <a href="#contact" class="btn btn-primary">Audit gratuit <span>→</span></a>
+                <a href="#services" class="btn btn-ghost">Voir les services</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hstat">
+                    <strong>80%</strong>
+                    <span>de temps économisé</span>
+                </div>
+                <div class="hstat-sep"></div>
+                <div class="hstat">
+                    <strong>48h</strong>
+                    <span>premier workflow en ligne</span>
+                </div>
+                <div class="hstat-sep"></div>
+                <div class="hstat">
+                    <strong>0</strong>
+                    <span>code requis de votre côté</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="wf-card">
+                <div class="wf-card-header">
+                    <div class="wf-dot green"></div>
+                    <span>Workflow actif — Email → CRM</span>
+                    <div class="wf-dot-right">live</div>
+                </div>
+                <div class="wf-nodes">
+                    <div class="wf-node">
+                        <div class="wn-icon blue">✉</div>
+                        <span>Email reçu</span>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node">
+                        <div class="wn-icon purple">🤖</div>
+                        <span>Analyse IA</span>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node">
+                        <div class="wn-icon green">📊</div>
+                        <span>CRM mis à jour</span>
+                    </div>
+                </div>
+                <div class="wf-card-footer">
+                    <span class="pulse-dot"></span>
+                    Exécuté 1 247 fois aujourd'hui · Zéro erreur
+                </div>
+            </div>
+            <div class="wf-mini-card">
+                <span>🎯</span>
+                <div>
+                    <strong>Lead qualifié détecté</strong>
+                    <p>Score IA : 94/100 — Slack notifié</p>
+                </div>
+            </div>
+            <div class="wf-mini-card wf-mini-card-2">
+                <span>⚡</span>
+                <div>
+                    <strong>Rapport hebdo généré</strong>
+                    <p>PDF envoyé à l'équipe direction</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== TOOLS BAND ========== -->
+<section class="tools-band">
+    <div class="container">
+        <p class="tools-label">Connecté à vos outils existants</p>
+        <div class="tools-scroll">
+            <div class="tools-track">
+                <span>Gmail</span><span>Slack</span><span>HubSpot</span><span>Notion</span>
+                <span>ChatGPT</span><span>Salesforce</span><span>WhatsApp</span>
+                <span>Google Sheets</span><span>Stripe</span><span>Airtable</span>
+                <span>Pipedrive</span><span>Shopify</span><span>Calendly</span>
+                <!-- duplicate for loop -->
+                <span>Gmail</span><span>Slack</span><span>HubSpot</span><span>Notion</span>
+                <span>ChatGPT</span><span>Salesforce</span><span>WhatsApp</span>
+                <span>Google Sheets</span><span>Stripe</span><span>Airtable</span>
+                <span>Pipedrive</span><span>Shopify</span><span>Calendly</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== SERVICES ========== -->
+<section class="services section" id="services">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag">Services</span>
+            <h2>Ce que j'automatise <span class="gradient-text">pour vous</span></h2>
+            <p>Des solutions sur mesure pour chaque besoin métier</p>
+        </div>
+        <div class="services-grid">
+
+            <div class="scard">
+                <div class="scard-icon">📧</div>
+                <h3>Email & CRM automatisés</h3>
+                <p>Tri, réponses intelligentes, mise à jour CRM et relances — tout sans intervention manuelle.</p>
+                <ul>
+                    <li>Qualification automatique des leads</li>
+                    <li>Relances programmées</li>
+                    <li>Sync CRM en temps réel</li>
+                </ul>
+            </div>
+
+            <div class="scard scard-featured">
+                <div class="scard-badge">Plus demandé</div>
+                <div class="scard-icon">🤖</div>
+                <h3>Chatbot IA & Service client</h3>
+                <p>Un assistant disponible 24h/24 qui répond, qualifie et escalade les cas complexes vers votre équipe.</p>
+                <ul>
+                    <li>Réponses automatiques intelligentes</li>
+                    <li>Intégration WhatsApp / site web</li>
+                    <li>Handoff humain si nécessaire</li>
+                </ul>
+            </div>
+
+            <div class="scard">
+                <div class="scard-icon">📱</div>
+                <h3>Réseaux sociaux automatisés</h3>
+                <p>Planification, publication et monitoring de vos contenus sur tous les canaux depuis un seul endroit.</p>
+                <ul>
+                    <li>Génération de contenu avec IA</li>
+                    <li>Publication multi-plateformes</li>
+                    <li>Rapports de performance auto</li>
+                </ul>
+            </div>
+
+            <div class="scard">
+                <div class="scard-icon">🎯</div>
+                <h3>Génération de leads</h3>
+                <p>Captez, qualifiez et nurturez vos prospects automatiquement de la première visite à la signature.</p>
+                <ul>
+                    <li>Scraping & enrichissement de données</li>
+                    <li>Scoring automatique des leads</li>
+                    <li>Séquences email personnalisées</li>
+                </ul>
+            </div>
+
+            <div class="scard">
+                <div class="scard-icon">📊</div>
+                <h3>Rapports & Tableaux de bord</h3>
+                <p>Consolidez toutes vos données. Recevez vos rapports automatiquement chaque matin.</p>
+                <ul>
+                    <li>Agrégation multi-sources</li>
+                    <li>Alertes intelligentes</li>
+                    <li>Rapports PDF automatiques</li>
+                </ul>
+            </div>
+
+            <div class="scard">
+                <div class="scard-icon">⚙️</div>
+                <h3>Intégration d'outils métier</h3>
+                <p>Connectez tous vos logiciels. Facturation, RH, gestion de projets — tout synchronisé en temps réel.</p>
+                <ul>
+                    <li>Connexion ERP / comptabilité</li>
+                    <li>Automatisation RH & onboarding</li>
+                    <li>Gestion commandes & stocks</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ========== PROCESS ========== -->
+<section class="process section" id="process">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag">Méthode</span>
+            <h2>De l'audit au résultat <span class="gradient-text">en 5 étapes</span></h2>
+            <p>Une approche structurée pour des automatisations qui fonctionnent vraiment</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">01</div>
+                <div class="step-body">
+                    <h3>Audit & Découverte</h3>
+                    <p>On analyse ensemble vos processus pour identifier les tâches chronophages et les opportunités à fort impact.</p>
+                    <span class="step-tag free">Gratuit · 1-2 jours</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <div class="step-body">
+                    <h3>Conception du workflow</h3>
+                    <p>Je conçois le schéma d'automatisation avec vous, en définissant chaque étape, les outils connectés et les règles métier.</p>
+                    <span class="step-tag">2-3 jours</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <div class="step-body">
+                    <h3>Développement & Tests</h3>
+                    <p>Je construis le workflow sur n8n, l'intègre à vos outils existants et le teste rigoureusement avec des données réelles.</p>
+                    <span class="step-tag">3-7 jours</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">04</div>
+                <div class="step-body">
+                    <h3>Déploiement & Formation</h3>
+                    <p>Mise en production et formation de votre équipe. Vous accédez à une documentation claire et des vidéos explicatives.</p>
+                    <span class="step-tag">1-2 jours</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">05</div>
+                <div class="step-body">
+                    <h3>Support & Optimisation</h3>
+                    <p>Suivi post-déploiement, corrections et améliorations continues pour maximiser les performances.</p>
+                    <span class="step-tag ongoing">Continu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== WHY N8N + IA ========== -->
+<section class="why section">
+    <div class="container">
+        <div class="why-grid">
+            <div class="why-content">
+                <span class="tag">Technologie</span>
+                <h2>Pourquoi <span class="gradient-text">n8n + IA</span> ?</h2>
+                <p class="why-intro">
+                    n8n est la plateforme d'automatisation la plus puissante du marché. Contrairement à Zapier ou Make,
+                    elle permet des automatisations complexes, une personnalisation totale et s'intègre nativement
+                    avec les meilleurs modèles IA.
+                </p>
+                <div class="why-features">
+                    <div class="wf-item">
+                        <div class="wf-check">✓</div>
+                        <div>
+                            <strong>400+ intégrations natives</strong>
+                            <p>Connectez n'importe quel outil de votre stack sans développement custom</p>
+                        </div>
+                    </div>
+                    <div class="wf-item">
+                        <div class="wf-check">✓</div>
+                        <div>
+                            <strong>IA de pointe intégrée</strong>
+                            <p>GPT-4o, Claude, Gemini — les meilleurs modèles au service de votre business</p>
+                        </div>
+                    </div>
+                    <div class="wf-item">
+                        <div class="wf-check">✓</div>
+                        <div>
+                            <strong>Données hébergées en France</strong>
+                            <p>Conformité RGPD garantie, vos données restent sous votre contrôle</p>
+                        </div>
+                    </div>
+                    <div class="wf-item">
+                        <div class="wf-check">✓</div>
+                        <div>
+                            <strong>ROI rapide et mesurable</strong>
+                            <p>Coût d'automatisation 10× inférieur à du développement sur mesure</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="why-visual">
+                <div class="orbit-container">
+                    <div class="orbit-center">n8n</div>
+                    <div class="orbit-ring">
+                        <div class="orbit-item oi-1">GPT-4o</div>
+                        <div class="orbit-item oi-2">Claude</div>
+                        <div class="orbit-item oi-3">Gmail</div>
+                        <div class="orbit-item oi-4">Slack</div>
+                        <div class="orbit-item oi-5">HubSpot</div>
+                        <div class="orbit-item oi-6">Stripe</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== PRICING ========== -->
+<section class="pricing section" id="pricing">
+    <div class="container">
+        <div class="section-head">
+            <span class="tag">Tarifs</span>
+            <h2>Des forfaits <span class="gradient-text">transparents</span></h2>
+            <p>Pas de surprise. Choisissez le pack qui correspond à vos besoins.</p>
+        </div>
+        <div class="pricing-grid">
+
+            <div class="pcard">
+                <div class="pcard-head">
+                    <h3>Starter</h3>
+                    <p>Pour démarrer avec l'automatisation</p>
+                    <div class="pcard-price">
+                        <span class="price-big">490€</span>
+                        <span class="price-unit">/ workflow</span>
+                    </div>
+                </div>
+                <ul class="pcard-features">
+                    <li><span>✓</span> Audit de vos processus</li>
+                    <li><span>✓</span> 1 workflow automatisé</li>
+                    <li><span>✓</span> Connexion jusqu'à 3 outils</li>
+                    <li><span>✓</span> Tests & déploiement</li>
+                    <li><span>✓</span> Formation 1h</li>
+                    <li><span>✓</span> Support 30 jours</li>
+                </ul>
+                <a href="#contact" class="btn btn-outline">Commencer</a>
+            </div>
+
+            <div class="pcard pcard-featured">
+                <div class="pcard-ribbon">Recommandé</div>
+                <div class="pcard-head">
+                    <h3>Business</h3>
+                    <p>Pour une automatisation complète</p>
+                    <div class="pcard-price">
+                        <span class="price-big">1 490€</span>
+                        <span class="price-unit">/ projet</span>
+                    </div>
+                </div>
+                <ul class="pcard-features">
+                    <li><span>✓</span> Audit approfondi</li>
+                    <li><span>✓</span> Jusqu'à 5 workflows</li>
+                    <li><span>✓</span> Intégrations illimitées</li>
+                    <li><span>✓</span> IA intégrée (GPT-4 / Claude)</li>
+                    <li><span>✓</span> Formation équipe (3h)</li>
+                    <li><span>✓</span> Support 90 jours</li>
+                    <li><span>✓</span> Documentation complète</li>
+                </ul>
+                <a href="#contact" class="btn btn-primary">Démarrer maintenant</a>
+            </div>
+
+            <div class="pcard">
+                <div class="pcard-head">
+                    <h3>Entreprise</h3>
+                    <p>Pour les besoins complexes</p>
+                    <div class="pcard-price">
+                        <span class="price-big" style="font-size:1.8rem">Sur devis</span>
+                    </div>
+                </div>
+                <ul class="pcard-features">
+                    <li><span>✓</span> Workflows illimités</li>
+                    <li><span>✓</span> Architecture personnalisée</li>
+                    <li><span>✓</span> Hébergement dédié France</li>
+                    <li><span>✓</span> IA fine-tunée sur vos données</li>
+                    <li><span>✓</span> Formation sur site</li>
+                    <li><span>✓</span> Support prioritaire 12 mois</li>
+                    <li><span>✓</span> SLA garanti</li>
+                </ul>
+                <a href="#contact" class="btn btn-outline">Nous contacter</a>
+            </div>
+
+        </div>
+        <p class="pricing-note">💡 Premier audit toujours gratuit et sans engagement</p>
+    </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="faq section" id="faq">
+    <div class="container faq-container">
+        <div class="section-head">
+            <span class="tag">FAQ</span>
+            <h2>Questions <span class="gradient-text">fréquentes</span></h2>
+        </div>
+        <div class="faq-list">
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Est-ce que j'ai besoin de compétences techniques ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>Non, absolument pas. Je m'occupe de tout l'aspect technique. Vous avez juste besoin de m'expliquer vos processus actuels et vos objectifs. La formation fournie est adaptée aux non-techniciens.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Combien de temps pour voir les premiers résultats ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>Le premier workflow est opérationnel en 48 à 72h après la validation du design. Pour un projet Business complet, comptez 2 à 4 semaines.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Mes données sont-elles en sécurité ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>Oui. n8n peut être hébergé sur vos propres serveurs en France. Toutes les automatisations sont conformes au RGPD. Aucune donnée client n'est transmise à des tiers sans votre accord explicite.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Que se passe-t-il si un workflow tombe en panne ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>Un monitoring est mis en place dès le déploiement. Vous êtes alerté immédiatement en cas de problème. Des mécanismes de fallback évitent les interruptions et je reste disponible pour les corrections urgentes.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Peut-on modifier les workflows après livraison ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>Absolument. Vous avez un accès complet à votre instance n8n. Je vous forme pour les modifications simples. Pour des évolutions importantes, je propose des forfaits de maintenance mensuelle.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q">
+                    Quelle est la différence avec Zapier ou Make ?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    <p>n8n est bien plus puissant : logique complexe, boucles, traitements conditionnels avancés et surtout intégration IA native. Il peut être auto-hébergé (vos données restent chez vous) et le coût à l'usage est bien inférieur.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section class="contact section" id="contact">
+    <div class="container">
+        <div class="contact-grid">
+            <div class="contact-info">
+                <span class="tag">Contact</span>
+                <h2>Démarrons votre <span class="gradient-text">transformation</span></h2>
+                <p class="contact-sub">Premier audit gratuit. Réponse sous 24h. Sans engagement.</p>
+                <div class="contact-items">
+                    <div class="ci">
+                        <span class="ci-icon">📧</span>
+                        <span>contact@autoflow-ia.fr</span>
+                    </div>
+                    <div class="ci">
+                        <span class="ci-icon">📞</span>
+                        <span>+33 X XX XX XX XX</span>
+                    </div>
+                    <div class="ci">
+                        <span class="ci-icon">📍</span>
+                        <span>France — Remote ou sur site</span>
+                    </div>
+                </div>
+                <div class="social-row">
+                    <a href="#" class="social-btn">LinkedIn</a>
+                    <a href="#" class="social-btn">Twitter / X</a>
+                </div>
+                <div class="contact-promise">
+                    <div class="promise-item">
+                        <span>🔒</span> Confidentialité garantie
+                    </div>
+                    <div class="promise-item">
+                        <span>⚡</span> Réponse sous 24h
+                    </div>
+                    <div class="promise-item">
+                        <span>🎯</span> Zéro engagement
+                    </div>
+                </div>
+            </div>
+            <form class="contact-form" id="contactForm" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstname">Prénom *</label>
+                        <input type="text" id="firstname" name="firstname" placeholder="Jean" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname">Nom *</label>
+                        <input type="text" id="lastname" name="lastname" placeholder="Dupont" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email professionnel *</label>
+                    <input type="email" id="email" name="email" placeholder="jean@entreprise.fr" required>
+                </div>
+                <div class="form-group">
+                    <label for="company">Entreprise</label>
+                    <input type="text" id="company" name="company" placeholder="Votre entreprise">
+                </div>
+                <div class="form-group">
+                    <label for="need">Quel est votre besoin principal ?</label>
+                    <select id="need" name="need">
+                        <option value="">Sélectionner...</option>
+                        <option>Automatisation emails / CRM</option>
+                        <option>Chatbot IA</option>
+                        <option>Réseaux sociaux</option>
+                        <option>Génération de leads</option>
+                        <option>Rapports & tableaux de bord</option>
+                        <option>Autre / plusieurs besoins</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">Décrivez votre situation</label>
+                    <textarea id="message" name="message" rows="4" placeholder="Parlez-moi de vos processus actuels, des outils que vous utilisez, et de ce qui vous prend le plus de temps..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    Envoyer ma demande d'audit gratuit →
+                </button>
+                <p class="form-note">* Champs obligatoires. Aucun engagement, réponse sous 24h.</p>
+                <div class="form-success" id="formSuccess">
+                    ✅ Votre demande a bien été envoyée ! Je vous réponds sous 24h.
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="nav-logo">
+                    <span class="logo-bolt">⚡</span>
+                    <span>AutoFlow<span class="logo-accent">IA</span></span>
+                </a>
+                <p>Automatisation intelligente pour entreprises ambitieuses.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#services">Email & CRM</a></li>
+                    <li><a href="#services">Chatbot IA</a></li>
+                    <li><a href="#services">Réseaux sociaux</a></li>
+                    <li><a href="#services">Génération de leads</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Entreprise</h4>
+                <ul>
+                    <li><a href="#process">Notre méthode</a></li>
+                    <li><a href="#pricing">Tarifs</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Légal</h4>
+                <ul>
+                    <li><a href="#">Mentions légales</a></li>
+                    <li><a href="#">Politique de confidentialité</a></li>
+                    <li><a href="#">CGV</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 AutoFlowIA. Tous droits réservés.</p>
+            <p>Fait avec ❤️ en France</p>
+        </div>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
